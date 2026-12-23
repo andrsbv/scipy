@@ -83,6 +83,17 @@ class TestOddsRatio:
         ci = result.confidence_interval()
         assert_equal((ci.low, ci.high), (0, np.inf))
 
+    @pytest.mark.parametrize("expected", [4., 0.25])
+    def test_sample_large_counts(self, expected):
+        # All counts fit int64, but one cross-product does not.
+        n = 2_000_000_000
+        table = np.array([[2*n, n], [n, 2*n]], dtype=np.int64)
+        if expected < 1:
+            table = table[:, ::-1]
+        with np.errstate(over="raise"):
+            res = odds_ratio(table, kind="sample")
+        assert_equal(res.statistic, expected)
+
     @pytest.mark.parametrize("case",
                              [[0.95, 'two-sided', 0.4879913, 2.635883],
                               [0.90, 'two-sided', 0.5588516, 2.301663]])
